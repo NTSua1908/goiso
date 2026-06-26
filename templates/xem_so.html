@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Màn hình Hiển thị Gọi số</title>
+    <!-- Import Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        color: #0f172a;
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        overflow: hidden;
+      }
+      header {
+        text-align: center;
+        margin-bottom: 20px;
+        flex-shrink: 0;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 38px;
+        color: #0284c7;
+        font-weight: 900;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        text-shadow: 0 2px 4px rgba(2, 132, 199, 0.1);
+      }
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+        flex-grow: 1;
+        min-height: 0;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 28px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05), 0 15px 20px -20px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        padding: 40px;
+        min-height: 0;
+      }
+      .left-panel {
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border: 1px solid rgba(2, 132, 199, 0.25);
+        position: relative;
+        overflow: hidden;
+      }
+      .left-panel::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(90deg, #0284c7, #10b981);
+      }
+      .left-panel .label {
+        color: #0284c7;
+        font-size: 28px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 24px;
+        text-shadow: 0 2px 4px rgba(2, 132, 199, 0.08);
+      }
+      .left-panel .current-number {
+        font-size: clamp(140px, 20vh, 260px);
+        font-weight: 900;
+        line-height: 0.95;
+        margin-bottom: 24px;
+        color: #0284c7;
+        letter-spacing: -0.04em;
+        text-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+      }
+      .left-panel .customer-name {
+        font-size: 46px;
+        color: #1e293b;
+        font-weight: 800;
+      }
+      .right-panels {
+        display: grid;
+        grid-template-rows: 1fr 1fr 1fr;
+        gap: 20px;
+        min-height: 0;
+      }
+      .sub-card {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 24px;
+        padding: 24px 30px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      }
+      .sub-card h2 {
+        margin: 0 0 16px;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f1f5f9;
+      }
+      .sub-card h2.waiting-title {
+        color: #0284c7;
+        border-bottom-color: rgba(2, 132, 199, 0.15);
+      }
+      .sub-card h2.waiting-results-title {
+        color: #ea580c;
+        border-bottom-color: rgba(234, 88, 12, 0.15);
+      }
+      .sub-card h2.done-title {
+        color: #16a34a;
+        border-bottom-color: rgba(22, 163, 74, 0.15);
+      }
+      
+      .horizontal-list {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        flex-grow: 1;
+        align-items: center;
+      }
+      .horizontal-list::-webkit-scrollbar {
+        height: 6px;
+      }
+      .horizontal-list::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 3px;
+      }
+      
+      .list-item {
+        padding: 16px 24px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 170px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .list-item.waiting {
+        border-color: rgba(2, 132, 199, 0.2);
+        background: rgba(2, 132, 199, 0.03);
+      }
+      .list-item.waiting-results {
+        border-color: rgba(234, 88, 12, 0.2);
+        background: rgba(234, 88, 12, 0.03);
+      }
+      .list-item.done {
+        border-color: rgba(22, 163, 74, 0.2);
+        background: rgba(22, 163, 74, 0.03);
+      }
+      
+      .list-item .item-number {
+        font-size: 32px;
+        font-weight: 900;
+      }
+      .list-item.waiting .item-number { color: #0284c7; }
+      .list-item.waiting-results .item-number { color: #ea580c; }
+      .list-item.done .item-number { color: #16a34a; }
+
+      .list-item .item-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #475569;
+        margin-top: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+      }
+      
+      .empty-state {
+        color: #94a3b8;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-grow: 1;
+      }
+
+      @media (max-width: 900px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1.2fr 1.8fr;
+        }
+        body {
+          overflow-y: auto;
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Hệ thống gọi số</h1>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Main Display -->
+      <div class="card left-panel" id="currentDisplay">
+        <div class="label">Đang gọi</div>
+        <div class="current-number">--</div>
+        <div class="customer-name">Sẵn sàng phục vụ</div>
+      </div>
+
+      <!-- Right Column: Lists -->
+      <div class="right-panels">
+        <!-- Panel 1: Waiting List (Số chờ gọi) -->
+        <div class="sub-card">
+          <h2 class="waiting-title">Số chờ gọi</h2>
+          <div class="horizontal-list" id="waitingList">
+            <div class="empty-state">Chưa có số nào đang chờ</div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Waiting Results List (Chờ kết quả) -->
+        <div class="sub-card">
+          <h2 class="waiting-results-title">Đang chờ kết quả</h2>
+          <div class="horizontal-list" id="waitingResultsList">
+            <div class="empty-state">Không có số nào chờ kết quả</div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Done List (Số đã xong) -->
+        <div class="sub-card">
+          <h2 class="done-title">Số đã xong</h2>
+          <div class="horizontal-list" id="doneList">
+            <div class="empty-state">Chưa có số nào hoàn thành</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function refreshQueue() {
+        try {
+          const response = await fetch("/api/queue");
+          const data = await response.json();
+
+          // 1. Render Left panel (current active)
+          const currentDisplay = document.getElementById("currentDisplay");
+          if (data.processing) {
+            currentDisplay.innerHTML = `
+              <div class="label">Đang gọi</div>
+              <div class="current-number">${data.processing.ticket_number}</div>
+              <div class="customer-name">${data.processing.customer_name || "(Không tên)"}</div>
+            `;
+          } else {
+            currentDisplay.innerHTML = `
+              <div class="label">Đang gọi</div>
+              <div class="current-number">--</div>
+              <div class="customer-name">Sẵn sàng phục vụ</div>
+            `;
+          }
+
+          // 2. Render Waiting list (Số chờ gọi) - limit to 6
+          const waitingListEl = document.getElementById("waitingList");
+          const waitingList = (data.waiting || []).slice(0, 6);
+          if (waitingList.length > 0) {
+            waitingListEl.innerHTML = waitingList
+              .map(
+                (item) => `
+                  <div class="list-item waiting">
+                    <div class="item-number">Số ${item.ticket_number}</div>
+                    <div class="item-name">${item.customer_name || "(Không tên)"}</div>
+                  </div>
+                `
+              )
+              .join("");
+          } else {
+            waitingListEl.innerHTML = '<div class="empty-state">Chưa có số nào đang chờ</div>';
+          }
+
+          // 3. Render Waiting Results list (Chờ kết quả) - limit to 6
+          const waitingResultsListEl = document.getElementById("waitingResultsList");
+          const waitingResults = data.waiting_results || [];
+          if (waitingResults.length > 0) {
+            waitingResultsListEl.innerHTML = waitingResults
+              .map(
+                (item) => `
+                  <div class="list-item waiting-results">
+                    <div class="item-number">Số ${item.ticket_number}</div>
+                    <div class="item-name">${item.customer_name || "(Không tên)"}</div>
+                  </div>
+                `
+              )
+              .join("");
+          } else {
+            waitingResultsListEl.innerHTML = '<div class="empty-state">Không có số nào chờ kết quả</div>';
+          }
+
+          // 4. Render Done list (Số đã xong) - limit to 6
+          const doneListEl = document.getElementById("doneList");
+          const doneList = (data.done_list || []).slice(0, 6);
+          if (doneList.length > 0) {
+            doneListEl.innerHTML = doneList
+              .map(
+                (item) => `
+                  <div class="list-item done">
+                    <div class="item-number">Số ${item.ticket_number}</div>
+                    <div class="item-name">${item.customer_name || "(Không tên)"}</div>
+                  </div>
+                `
+              )
+              .join("");
+          } else {
+            doneListEl.innerHTML = '<div class="empty-state">Chưa có số nào hoàn thành</div>';
+          }
+
+        } catch (error) {
+          console.error("Lỗi tải dữ liệu:", error);
+        }
+      }
+
+      refreshQueue();
+      setInterval(refreshQueue, 2000);
+    </script>
+  </body>
+</html>
